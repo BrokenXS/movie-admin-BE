@@ -1,9 +1,7 @@
 
 
-import select
 from typing import List, Optional
-
-from sqlmodel import Session
+from sqlmodel import Session, select
 from models.movie import MovieModel
 from schema.movie_sql import Movie
 
@@ -25,19 +23,19 @@ class MovieRepository:
         db_movie.title = movie.title
         db_movie.description = movie.description
         db_movie.year = movie.year
-        await self.db.commit()
-        await self.db.refresh(db_movie)
+        self.db.commit()
+        self.db.refresh(db_movie)
         return MovieModel(id=db_movie.id, title=db_movie.title, description=db_movie.description, year=db_movie.year)
 
     async def delete_movie(self, movie_id: int) -> bool:
-        db_movie = await self.db.get(Movie, movie_id)
+        db_movie = self.db.get(Movie, movie_id)
         if not db_movie:
             return False
-        await self.db.delete(db_movie)
-        await self.db.commit()
+        self.db.delete(db_movie)
+        self.db.commit()
         return True
 
     async def list_movies(self) -> List[MovieModel]:
-        result = await self.db.exec(select(Movie))
-        db_movies = result.all()
-        return [MovieModel(id=m.id, title=m.title, description=m.description, year=m.year) for m in db_movies]
+        statement = select(Movie)
+        result = self.db.exec(statement)
+        return result

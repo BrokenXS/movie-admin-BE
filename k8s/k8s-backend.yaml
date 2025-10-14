@@ -1,3 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: movie-admin
+data:
+  APP_ENV: "production"
+  LOG_LEVEL: "info"
+  POSTGRES_DB: "movies_db"
+  POSTGRES_HOST: "postgres.movie-admin.svc.cluster.local"
+  POSTGRES_PORT: "5432"
+  POSTGRES_USER: "admin"
+  POSTGRES_PASSWORD: "admin123"
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -14,13 +28,13 @@ spec:
         app: movie-backend
     spec:
       containers:
-      - name: movie-backend
-        image: movie-admin-be:latest  # Replace with your actual image name
-        env:
-        - name: DATABASE_URL
-          value: postgresql://admin:admin123@postgres:5432/movies_db
+      - name: movie-admin-backend
+        image: brokenspirit/movie-admin-be:1.0.0 
+        envFrom:
+          - configMapRef:
+              name: app-config
         ports:
-        - containerPort: 8000
+        - containerPort: 80
         resources:
           requests:
             memory: "256Mi"
@@ -39,6 +53,6 @@ spec:
   selector:
     app: movie-backend
   ports:
-    - port: 8000
-      targetPort: 8000
+    - port: 80
+      targetPort: 80
       nodePort: 30080
