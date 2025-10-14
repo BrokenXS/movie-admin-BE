@@ -127,7 +127,7 @@ Quick start without Kubernetes:
 ```bash
 docker compose -f database/postgresql.docker-compose.yml up -d
 # Backend (if you run locally)
-python3 movie-management/main.py
+fastapi dev movie-management/main.py
 ```
 Connection string (compose):
 ```
